@@ -1,7 +1,9 @@
 import dotenv from 'dotenv';
 import express from 'express';
 import cors from 'cors';
-import { pathToFileURL } from 'url';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath, pathToFileURL } from 'url';
 import connectDB, { getDbConnectionInfo } from './config/db.js';
 import { seedDatabase } from './utils/seedData.js';
 import authRoutes from './routes/authRoutes.js';
@@ -56,6 +58,19 @@ export function createApp() {
   app.use('/api/history', historyRoutes);
   app.use('/api/verify', verifyRoutes);
   app.use('/api/dashboard', dashboardRoutes);
+
+  // Serve built React frontend in production / Render unified deployment
+  const currentDir = path.dirname(fileURLToPath(import.meta.url));
+  const distPath = path.resolve(currentDir, '../dist');
+  const shouldServeFrontend =
+    process.env.SERVE_FRONTEND === 'true' || process.env.NODE_ENV === 'production';
+
+  if (shouldServeFrontend && fs.existsSync(path.join(distPath, 'index.html'))) {
+    app.use(express.static(distPath));
+    app.get(/^\/(?!api(?:\/|$)).*/, (_req, res) => {
+      res.sendFile(path.join(distPath, 'index.html'));
+    });
+  }
 
   app.use(notFound);
   app.use(errorHandler);

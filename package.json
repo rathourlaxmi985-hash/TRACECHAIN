@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "render-build": "npm install --include=dev && npm run build && npm --prefix backend install",
+    "start": "npm --prefix backend start"
   },
   "dependencies": {
     "framer-motion": "^15.0.2",

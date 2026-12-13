@@ -1,7 +1,10 @@
 import QRCode from 'qrcode';
 
 export function buildVerificationUrl(productId) {
-  const baseUrl = (process.env.FRONTEND_VERIFY_BASE_URL || 'http://localhost:3000/verify').replace(/\/+$/, '');
+  const defaultBase = process.env.RENDER_EXTERNAL_URL
+    ? `${process.env.RENDER_EXTERNAL_URL.replace(/\/+$/, '')}/verify`
+    : 'http://localhost:4173/verify';
+  const baseUrl = (process.env.FRONTEND_VERIFY_BASE_URL || defaultBase).replace(/\/+$/, '');
   return `${baseUrl}/${encodeURIComponent(productId)}`;
 }
 
